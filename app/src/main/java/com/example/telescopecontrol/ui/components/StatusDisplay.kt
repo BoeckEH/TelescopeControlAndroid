@@ -24,9 +24,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.telescopecontrol.model.TelescopeStatus
+import com.example.telescopecontrol.ui.theme.TelescopeControlTheme
 import kotlin.math.abs
 
 @Composable
@@ -241,6 +243,64 @@ private fun StatusIndicator(
             style = MaterialTheme.typography.bodyMedium,
             color = if (isActive) activeColor else Color.Gray,
             fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Status Display - Connected")
+@Composable
+private fun StatusDisplayPreview() {
+    TelescopeControlTheme(darkTheme = true) {
+        StatusDisplay(
+            status = TelescopeStatus(
+                azimuth = 45.1234,
+                altitude = 30.5678,
+                targetAz = 45.0,
+                targetAlt = 30.5,
+                azError = 0.1234,
+                altError = 0.0678,
+                azRate = 0.0041,
+                altRate = 0.0,
+                isTracking = true,
+                isMoving = false,
+                currentTarget = "M31",
+                isConnected = true
+            )
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Status Display - Disconnected")
+@Composable
+private fun StatusDisplayDisconnectedPreview() {
+    TelescopeControlTheme(darkTheme = true) {
+        StatusDisplay(
+            status = TelescopeStatus(
+                azimuth = 0.0,
+                altitude = 0.0,
+                isConnected = false
+            )
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Status Display - Night Vision")
+@Composable
+private fun StatusDisplayNightVisionPreview() {
+    TelescopeControlTheme(darkTheme = true, nightVisionEnabled = true) {
+        StatusDisplay(
+            status = TelescopeStatus(
+                azimuth = 123.4567,
+                altitude = 45.6789,
+                targetAz = 123.5,
+                targetAlt = 45.7,
+                azError = 0.0433,
+                altError = -0.0211,
+                isTracking = true,
+                isMoving = true,
+                currentTarget = "Jupiter",
+                isConnected = true
+            )
         )
     }
 }

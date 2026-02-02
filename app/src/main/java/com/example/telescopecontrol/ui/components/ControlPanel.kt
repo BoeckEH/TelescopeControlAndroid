@@ -22,13 +22,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.telescopecontrol.ui.theme.TelescopeControlTheme
 
 @Composable
 fun ControlPanel(
     isTracking: Boolean,
     isLoading: Boolean,
     trackImmediately: Boolean,
+    nightVisionEnabled: Boolean,
     onStartTracking: () -> Unit,
     onStopTracking: () -> Unit,
     onStop: () -> Unit,
@@ -36,8 +39,16 @@ fun ControlPanel(
     onAdjustAlt: (Int) -> Unit,
     onSyncPolaris: () -> Unit,
     onTrackImmediatelyChanged: (Boolean) -> Unit,
+    onNightVisionChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Night vision colors for buttons that use explicit colors
+    val startTrackingColor = if (nightVisionEnabled) Color(0xFF4D0000) else Color(0xFF4CAF50)
+    val stopTrackingColor = if (nightVisionEnabled) Color(0xFF660000) else Color(0xFFFF9800)
+    val stopButtonColor = if (nightVisionEnabled) Color(0xFF330000) else Color(0xFF757575)
+    val syncPolarisColor = if (nightVisionEnabled) Color(0xFF4D0000) else Color(0xFF2196F3)
+    val emergencyStopColor = if (nightVisionEnabled) Color(0xFF8B0000) else Color(0xFFF44336)
+
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -67,7 +78,7 @@ fun ControlPanel(
                     enabled = !isLoading && !isTracking,
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF4CAF50)
+                        containerColor = startTrackingColor
                     )
                 ) {
                     Text("Start Tracking")
@@ -77,7 +88,7 @@ fun ControlPanel(
                     enabled = !isLoading && isTracking,
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFFF9800)
+                        containerColor = stopTrackingColor
                     )
                 ) {
                     Text("Stop Tracking")
@@ -98,6 +109,21 @@ fun ControlPanel(
                 )
                 Text(
                     text = "Track immediately after acquisition",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
+            // Night Vision Checkbox
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(
+                    checked = nightVisionEnabled,
+                    onCheckedChange = onNightVisionChanged
+                )
+                Text(
+                    text = "Night vision mode",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -137,7 +163,7 @@ fun ControlPanel(
                     enabled = !isLoading,
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF757575)
+                        containerColor = stopButtonColor
                     )
                 ) {
                     Text("Stop")
@@ -177,7 +203,7 @@ fun ControlPanel(
                     enabled = !isLoading,
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF757575)
+                        containerColor = stopButtonColor
                     )
                 ) {
                     Text("Stop")
@@ -199,7 +225,7 @@ fun ControlPanel(
                 enabled = !isLoading,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF2196F3)
+                    containerColor = syncPolarisColor
                 )
             ) {
                 Text(
@@ -216,7 +242,7 @@ fun ControlPanel(
                 enabled = !isLoading,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFF44336)
+                    containerColor = emergencyStopColor
                 )
             ) {
                 Text(
@@ -225,5 +251,68 @@ fun ControlPanel(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true, name = "Control Panel - Normal")
+@Composable
+private fun ControlPanelPreview() {
+    TelescopeControlTheme(darkTheme = true) {
+        ControlPanel(
+            isTracking = false,
+            isLoading = false,
+            trackImmediately = true,
+            nightVisionEnabled = false,
+            onStartTracking = {},
+            onStopTracking = {},
+            onStop = {},
+            onAdjustAz = {},
+            onAdjustAlt = {},
+            onSyncPolaris = {},
+            onTrackImmediatelyChanged = {},
+            onNightVisionChanged = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Control Panel - Tracking")
+@Composable
+private fun ControlPanelTrackingPreview() {
+    TelescopeControlTheme(darkTheme = true) {
+        ControlPanel(
+            isTracking = true,
+            isLoading = false,
+            trackImmediately = false,
+            nightVisionEnabled = false,
+            onStartTracking = {},
+            onStopTracking = {},
+            onStop = {},
+            onAdjustAz = {},
+            onAdjustAlt = {},
+            onSyncPolaris = {},
+            onTrackImmediatelyChanged = {},
+            onNightVisionChanged = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Control Panel - Night Vision")
+@Composable
+private fun ControlPanelNightVisionPreview() {
+    TelescopeControlTheme(darkTheme = true, nightVisionEnabled = true) {
+        ControlPanel(
+            isTracking = false,
+            isLoading = false,
+            trackImmediately = true,
+            nightVisionEnabled = true,
+            onStartTracking = {},
+            onStopTracking = {},
+            onStop = {},
+            onAdjustAz = {},
+            onAdjustAlt = {},
+            onSyncPolaris = {},
+            onTrackImmediatelyChanged = {},
+            onNightVisionChanged = {}
+        )
     }
 }

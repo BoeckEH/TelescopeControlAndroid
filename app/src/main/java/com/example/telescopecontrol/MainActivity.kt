@@ -40,14 +40,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            TelescopeControlTheme(darkTheme = true) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    TelescopeControlApp()
-                }
-            }
+            TelescopeControlApp()
         }
     }
 }
@@ -61,6 +54,7 @@ fun TelescopeControlApp(
     val errorMessage by viewModel.errorMessage.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val trackImmediately by viewModel.trackImmediately.collectAsState()
+    val nightVisionEnabled by viewModel.nightVisionEnabled.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -71,61 +65,71 @@ fun TelescopeControlApp(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "Telescope Control",
-                        fontWeight = FontWeight.Bold
+    TelescopeControlTheme(darkTheme = true, nightVisionEnabled = nightVisionEnabled) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            Scaffold(
+                topBar = {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                text = "Telescope Control",
+                                fontWeight = FontWeight.Bold
+                            )
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            titleContentColor = MaterialTheme.colorScheme.onPrimary
+                        )
                     )
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary
-                )
-            )
-        },
-        snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState) { data ->
-                Snackbar(
-                    snackbarData = data,
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError
-                )
+                snackbarHost = {
+                    SnackbarHost(hostState = snackbarHostState) { data ->
+                        Snackbar(
+                            snackbarData = data,
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError
+                        )
+                    }
+                },
+                containerColor = MaterialTheme.colorScheme.background
+            ) { paddingValues ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .padding(16.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    StatusDisplay(status = status)
+
+                    ControlPanel(
+                        isTracking = status.isTracking,
+                        isLoading = isLoading,
+                        trackImmediately = trackImmediately,
+                        nightVisionEnabled = nightVisionEnabled,
+                        onStartTracking = { viewModel.startTracking() },
+                        onStopTracking = { viewModel.stopTracking() },
+                        onStop = { viewModel.stopMovement() },
+                        onAdjustAz = { direction -> viewModel.adjustAzimuth(direction) },
+                        onAdjustAlt = { direction -> viewModel.adjustAltitude(direction) },
+                        onSyncPolaris = { viewModel.syncToPolaris() },
+                        onTrackImmediatelyChanged = { enabled -> viewModel.setTrackImmediately(enabled) },
+                        onNightVisionChanged = { enabled -> viewModel.setNightVisionEnabled(enabled) }
+                    )
+
+                    ObjectGrid(
+                        currentTarget = status.currentTarget,
+                        isLoading = isLoading,
+                        onObjectSelected = { target -> viewModel.gotoTarget(target) }
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
             }
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            StatusDisplay(status = status)
-
-            ControlPanel(
-                isTracking = status.isTracking,
-                isLoading = isLoading,
-                trackImmediately = trackImmediately,
-                onStartTracking = { viewModel.startTracking() },
-                onStopTracking = { viewModel.stopTracking() },
-                onStop = { viewModel.stopMovement() },
-                onAdjustAz = { direction -> viewModel.adjustAzimuth(direction) },
-                onAdjustAlt = { direction -> viewModel.adjustAltitude(direction) },
-                onSyncPolaris = { viewModel.syncToPolaris() },
-                onTrackImmediatelyChanged = { enabled -> viewModel.setTrackImmediately(enabled) }
-            )
-
-            ObjectGrid(
-                currentTarget = status.currentTarget,
-                isLoading = isLoading,
-                onObjectSelected = { target -> viewModel.gotoTarget(target) }
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }

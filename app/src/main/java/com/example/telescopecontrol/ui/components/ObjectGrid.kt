@@ -23,10 +23,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.telescopecontrol.model.ObjectCategory
 import com.example.telescopecontrol.model.SkyObject
 import com.example.telescopecontrol.model.skyObjects
+import com.example.telescopecontrol.ui.theme.TelescopeControlTheme
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -157,4 +159,28 @@ private fun ObjectButton(
             selectedLabelColor = contentColor
         )
     )
+}
+
+@Preview(showBackground = true, name = "Object Grid - Normal")
+@Composable
+private fun ObjectGridPreview() {
+    TelescopeControlTheme(darkTheme = true) {
+        ObjectGrid(
+            currentTarget = "Jupiter",
+            isLoading = false,
+            onObjectSelected = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Object Grid - Night Vision")
+@Composable
+private fun ObjectGridNightVisionPreview() {
+    TelescopeControlTheme(darkTheme = true, nightVisionEnabled = true) {
+        ObjectGrid(
+            currentTarget = "M31",
+            isLoading = false,
+            onObjectSelected = {}
+        )
+    }
 }

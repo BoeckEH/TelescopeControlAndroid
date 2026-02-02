@@ -29,6 +29,9 @@ class TelescopeViewModel : ViewModel() {
     private val _trackImmediately = MutableStateFlow(false)
     val trackImmediately: StateFlow<Boolean> = _trackImmediately.asStateFlow()
 
+    private val _nightVisionEnabled = MutableStateFlow(false)
+    val nightVisionEnabled: StateFlow<Boolean> = _nightVisionEnabled.asStateFlow()
+
     private var statusPollingJob: Job? = null
     private var saveCounter = 0
     private var positionLoaded = false
@@ -258,6 +261,10 @@ class TelescopeViewModel : ViewModel() {
                 _errorMessage.value = "Error: ${e.message}"
             }
         }
+    }
+
+    fun setNightVisionEnabled(enabled: Boolean) {
+        _nightVisionEnabled.value = enabled
     }
 
     fun clearError() {
